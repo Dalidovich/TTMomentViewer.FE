@@ -1,6 +1,13 @@
 # TTMomentViewer.FE
 
-Angular 21 single-page app for browsing a local video library as a TikTok-style vertical feed. It talks to [TTMomentViewer.BE](../TTMomentViewer.BE) over HTTP.
+> **This is the frontend (FE) part of TTMomentViewer.** The app is split into two repositories:
+>
+> - **Frontend** — [TTMomentViewer.FE](https://github.com/Dalidovich/TTMomentViewer.FE) (this repository): Angular SPA with the user interface
+> - **Backend** — [TTMomentViewer.BE](https://github.com/Dalidovich/TTMomentViewer.BE): ASP.NET Core Web API that indexes the video library and streams videos
+>
+> Both parts are needed to run the app.
+
+Angular 21 single-page app for browsing a local video library as a TikTok-style vertical feed. It talks to [TTMomentViewer.BE](https://github.com/Dalidovich/TTMomentViewer.BE) over HTTP.
 
 Mobile-first, dark theme only, three tabs: feed, folders, settings.
 
