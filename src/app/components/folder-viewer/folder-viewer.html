@@ -18,6 +18,7 @@
     [loading]="loading()"
     [failed]="failed()"
     [message]="message()"
+    (activeIndexChange)="onActiveIndexChange($event)"
     (reachStart)="onReachStart()"
     (reachEnd)="onReachEnd()"
     (retry)="onRetry()"

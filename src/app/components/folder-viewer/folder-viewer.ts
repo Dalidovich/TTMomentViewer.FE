@@ -1,9 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MomentDto } from '../../models/moment';
 import { PagedResult } from '../../models/paged-result';
 import { FolderService } from '../../services/folder.service';
+import { GridStateService } from '../../services/grid-state.service';
 import { MomentService } from '../../services/moment.service';
 import { MomentFeedComponent } from '../moment-feed/moment-feed';
 
@@ -21,6 +22,9 @@ export class FolderViewerComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly folderService = inject(FolderService);
   private readonly momentService = inject(MomentService);
+  private readonly gridState = inject(GridStateService);
+
+  private readonly feed = viewChild.required(MomentFeedComponent);
 
   private readonly folderId = this.route.snapshot.paramMap.get('folderId') ?? '';
   private readonly momentId = this.route.snapshot.paramMap.get('momentId') ?? '';
@@ -42,6 +46,12 @@ export class FolderViewerComponent implements OnInit {
 
   goBack(): void {
     this.location.back();
+  }
+
+  onActiveIndexChange(index: number): void {
+    const moment = this.feed().moments()[index];
+
+    if (moment) this.gridState.setLastViewed(this.folderId, moment);
   }
 
   onReachStart(): void {
@@ -77,7 +87,10 @@ export class FolderViewerComponent implements OnInit {
     this.loading.set(true);
 
     this.momentService.getMoment(this.momentId).subscribe({
-      next: (moment) => this.loadStartPage(moment),
+      next: (moment) => {
+        this.gridState.setLastViewed(this.folderId, moment);
+        this.loadStartPage(moment);
+      },
       error: () => {
         this.loading.set(false);
         this.missing.set(true);

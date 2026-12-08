@@ -10,8 +10,10 @@ export class FolderService {
   private readonly baseUrl = '/api/folders';
   private readonly http = inject(HttpClient);
 
-  getFolders(page: number, pageSize: number): Observable<PagedResult<FolderDto>> {
-    return this.http.get<PagedResult<FolderDto>>(this.baseUrl, { params: { page, pageSize } });
+  getFolders(page: number, pageSize: number, query?: string): Observable<PagedResult<FolderDto>> {
+    return this.http.get<PagedResult<FolderDto>>(this.baseUrl, {
+      params: { page, pageSize, ...(query ? { q: query } : {}) },
+    });
   }
 
   getFolder(folderId: string): Observable<FolderDto> {

@@ -13,10 +13,17 @@
   ></video>
 
   <button
+    #surface
     class="card-surface"
     type="button"
     aria-label="Toggle playback"
-    (click)="onSurfaceTap()"
+    (click)="onSurfaceClick($event)"
+    (pointerdown)="onSurfacePointerDown($event)"
+    (pointermove)="onSurfacePointerMove($event)"
+    (pointerup)="onSurfacePointerUp($event)"
+    (pointercancel)="onSurfacePointerCancel($event)"
+    (pointerleave)="onSurfacePointerCancel($event)"
+    (contextmenu)="$event.preventDefault()"
   ></button>
 
   <button
@@ -124,6 +131,30 @@
           stroke-linecap="round"
         />
       </svg>
+    </span>
+  }
+
+  @if (boosted()) {
+    <span class="boost-badge">{{ boostLabel }}</span>
+  }
+
+  @for (feedback of seekFeedback(); track feedback.id) {
+    <span
+      class="seek-feedback"
+      [class.seek-feedback-back]="!feedback.forward"
+      [class.seek-feedback-forward]="feedback.forward"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="m5.5 6.5 5.5 5.5-5.5 5.5M12.5 6.5 18 12l-5.5 5.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ feedback.label }}
     </span>
   }
 

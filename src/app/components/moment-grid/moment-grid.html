@@ -1,5 +1,5 @@
-<section class="page">
-  <header class="page-header">
+<section #page class="page">
+  <header #header class="page-header">
     <button class="icon-button" type="button" aria-label="Back" (click)="goBack()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -20,7 +20,12 @@
   } @else {
     <div class="grid">
       @for (moment of moments(); track moment.id) {
-        <a class="grid-cell" [routerLink]="['/folders', folderId, 'view', moment.id]">
+        <a
+          #cell
+          class="grid-cell"
+          [class.grid-cell-recent]="moment.id === highlightedId()"
+          [routerLink]="['/folders', folderId, 'view', moment.id]"
+        >
           <div class="cell-thumb">
             @if (hasThumbnail(moment)) {
               <img

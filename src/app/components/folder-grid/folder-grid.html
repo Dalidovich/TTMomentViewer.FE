@@ -1,64 +1,196 @@
 <section class="page">
-  <header class="page-header">
+  <header class="page-header grid-header">
     <h1 class="page-title">Folders</h1>
+
+    <div class="search-field">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path
+          d="m16 16 4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+      <input
+        #searchInput
+        class="search-input"
+        type="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Search"
+        aria-label="Search folders and moments"
+        data-no-tab-swipe
+        [value]="searchText()"
+        (input)="onSearchInput($event)"
+        (keydown.enter)="submitSearch(searchInput)"
+      />
+      @if (searchText()) {
+        <button
+          class="search-clear"
+          type="button"
+          aria-label="Clear search"
+          (mousedown)="$event.preventDefault()"
+          (click)="clearSearch()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 7l10 10M17 7 7 17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      }
+    </div>
+
+    @if (query()) {
+      <div class="scope-switch" role="tablist" aria-label="Search scope">
+        <button
+          class="scope-option"
+          type="button"
+          role="tab"
+          [class.scope-option-active]="scope() === 'folders'"
+          [attr.aria-selected]="scope() === 'folders'"
+          (click)="selectScope('folders')"
+        >
+          Folders
+          @if (folderList().totalCount !== null) {
+            <span class="scope-count">{{ folderList().totalCount }}</span>
+          }
+        </button>
+        <button
+          class="scope-option"
+          type="button"
+          role="tab"
+          [class.scope-option-active]="scope() === 'moments'"
+          [attr.aria-selected]="scope() === 'moments'"
+          (click)="selectScope('moments')"
+        >
+          Moments
+          @if (momentList().totalCount !== null) {
+            <span class="scope-count">{{ momentList().totalCount }}</span>
+          }
+        </button>
+      </div>
+    }
   </header>
 
-  <div class="grid">
-    @for (folder of folders(); track folder.id) {
-      <a class="grid-cell" [routerLink]="['/folders', folder.id]">
-        <div class="cell-thumb">
-          @if (hasCover(folder)) {
-            <img
-              class="cell-image"
-              [src]="coverUrl(folder)"
-              [alt]="folder.name"
-              loading="lazy"
-              (error)="onCoverError(folder.id)"
-            />
-          } @else {
-            <span class="cell-placeholder">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect
-                  x="3.5"
-                  y="5"
-                  width="17"
-                  height="14"
-                  rx="2"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
+  @if (scopeResolved()) {
+    @if (scope() === 'folders') {
+      <div class="grid">
+        @for (folder of folderList().items; track folder.id) {
+          @let title = nameParts(folder.name);
+          <a class="grid-cell" [routerLink]="['/folders', folder.id]">
+            <div class="cell-thumb">
+              @if (hasCover(folder)) {
+                <img
+                  class="cell-image"
+                  [src]="coverUrl(folder)"
+                  [alt]="folder.name"
+                  loading="lazy"
+                  (error)="onCoverError(folder.id)"
                 />
-                <path
-                  d="M5 16.5 9.5 12l3 3 2.5-2 4 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linejoin="round"
+              } @else {
+                <span class="cell-placeholder">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect
+                      x="3.5"
+                      y="5"
+                      width="17"
+                      height="14"
+                      rx="2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M5 16.5 9.5 12l3 3 2.5-2 4 3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              }
+              <span class="cell-badge">{{ folder.momentCount }}</span>
+            </div>
+            <span class="cell-title ellipsis"
+              >{{ title.before }}<mark class="cell-match">{{ title.match }}</mark
+              >{{ title.after }}</span
+            >
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="grid">
+        @for (moment of momentList().items; track moment.id) {
+          @let title = nameParts(moment.name);
+          <a class="grid-cell" [routerLink]="['/folders', moment.folderId, 'view', moment.id]">
+            <div class="cell-thumb">
+              @if (hasThumbnail(moment)) {
+                <img
+                  class="cell-image"
+                  [src]="thumbnailUrl(moment)"
+                  [alt]="moment.name"
+                  loading="lazy"
+                  (error)="onThumbnailError(moment.id)"
                 />
-              </svg>
-            </span>
-          }
-          <span class="cell-badge">{{ folder.momentCount }}</span>
-        </div>
-        <span class="cell-title ellipsis">{{ folder.name }}</span>
-      </a>
+              } @else {
+                <span class="cell-placeholder">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect
+                      x="3.5"
+                      y="5"
+                      width="17"
+                      height="14"
+                      rx="2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M10.5 9.5 15 12l-4.5 2.5z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              }
+            </div>
+            <span class="cell-title ellipsis"
+              >{{ title.before }}<mark class="cell-match">{{ title.match }}</mark
+              >{{ title.after }}</span
+            >
+            <span class="cell-subtitle ellipsis">{{ moment.folderName }}</span>
+          </a>
+        }
+      </div>
     }
-  </div>
+  }
 
   <div #sentinel class="grid-sentinel"></div>
 
-  @if (loading()) {
+  @if (activeList().loading || !scopeResolved()) {
     <p class="list-status"><span class="spinner"></span></p>
   }
 
-  @if (failed()) {
+  @if (scopeResolved() && activeList().failed) {
     <p class="list-status">
-      Failed to load folders.
+      Failed to load {{ scope() }}.
       <button class="link-button" (click)="retry()">Retry</button>
     </p>
   }
 
-  @if (completed() && folders().length === 0) {
-    <p class="page-message">Library is empty</p>
+  @if (scopeResolved() && activeList().completed && activeList().items.length === 0) {
+    <p class="page-message">{{ query() ? 'Nothing found' : 'Library is empty' }}</p>
   }
 </section>

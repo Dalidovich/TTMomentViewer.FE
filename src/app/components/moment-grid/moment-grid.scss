@@ -1,0 +1,16 @@
+.grid-cell-recent .cell-thumb {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  animation: cell-recent 1.5s ease-out;
+}
+
+@keyframes cell-recent {
+  0%,
+  30% {
+    outline-color: var(--accent);
+  }
+
+  100% {
+    outline-color: transparent;
+  }
+}
